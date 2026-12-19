@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Digit Lens · Handwriting classifier</title>
+    <meta
+      name="description"
+      content="Draw a digit, inspect its 8×8 input grid and explore the predictions of a Python-trained logistic regression model. All inference runs in the browser."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong class="brand">Digit Lens</strong
+      ><button id="report">Model report</button>
+    </header>
+    <main>
+      <h1>What did you draw?</h1>
+      <p class="muted">
+        Draw one digit from 0 to 9. Follow the pixels from your pen to a
+        prediction.
+      </p>
+      <div class="grid">
+        <section class="card">
+          <div class="between">
+            <h2>01 &nbsp; Draw</h2>
+            <button id="clear">Clear</button>
+          </div>
+          <canvas
+            width="320"
+            height="320"
+            aria-label="Drawing pad. Keyboard users can select a sample below."
+          ></canvas>
+          <div class="tag">Try a sample</div>
+          <div id="samples"></div>
+        </section>
+        <section class="card">
+          <div class="between">
+            <h2>02 &nbsp; Downsample</h2>
+            <span class="tag">8 × 8</span>
+          </div>
+          <div id="pixels" aria-label="Input intensity grid"></div>
+          <small
+            >Each square represents one of 64 inputs. Brighter squares carry
+            more ink.</small
+          >
+        </section>
+        <section class="card">
+          <h2>03 &nbsp; Classify</h2>
+          <div class="between" aria-live="polite">
+            <span id="prediction"></span><b id="score"></b>
+          </div>
+          <div id="bars"></div>
+          <small
+            >Model scores are estimates. Unfamiliar shapes can still score
+            highly.</small
+          >
+        </section>
+      </div>
+      <dialog>
+        <div class="between">
+          <h2>Model report</h2>
+          <button id="close">Close</button>
+        </div>
+        <p id="stats"></p>
+        <div id="matrix"></div>
+        <small
+          >Rows show true digits, columns show predictions. The held-out test
+          uses the scikit-learn digits dataset. Touchscreen drawings can look
+          different.</small
+        >
+      </dialog>
+    </main>
+    <footer>
+      <span>Amar Sultan / Digit Lens</span
+      ><a href="https://github.com/l1mitss/digit-lens">View source</a>
+    </footer>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
