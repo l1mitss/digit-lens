@@ -6,6 +6,10 @@ Draw a digit, inspect its 8×8 input grid and explore the predictions of a Pytho
 
 [![Digit Lens demo preview](preview.webp)](https://l1mitss.github.io/digit-lens/)
 
+## Try it
+
+Adjust the brush width, erase a stroke or step backward and forward. Tap a model input to flip its intensity and watch the scores change. Editing a pixel replaces the drawing with the 8 × 8 grid. Keep up to eight sketches in memory to compare or restore them, or download the current drawing as a PNG.
+
 ## From pen stroke to prediction
 
 Draw a single digit, add strokes or choose one of ten test samples. The canvas crops the ink, fits it into a centered 6-by-8 region, then measures alpha in an 8-by-8 grid. The classifier computes one linear score per digit, subtracts the largest score for numerical stability and applies softmax. Blank canvases abstain.

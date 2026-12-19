@@ -6,11 +6,51 @@ const canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d", { willReadFrequently: true });
 let drawing = false,
   fresh = true;
+let current,
+  erasing = false;
+const past = [],
+  future = [],
+  gallery = [];
+function snapshot() {
+  return { image: ctx.getImageData(0, 0, 320, 320), fresh, inputs: current };
+}
+function restore(s) {
+  ctx.putImageData(s.image, 0, 0);
+  fresh = s.fresh;
+  render(s.inputs);
+}
+function remember() {
+  past.push(snapshot());
+  if (past.length > 24) past.shift();
+  future.length = 0;
+}
+$("undo").onclick = () => {
+  if (past.length) {
+    future.push(snapshot());
+    restore(past.pop());
+  }
+};
+$("redo").onclick = () => {
+  if (future.length) {
+    past.push(snapshot());
+    restore(future.pop());
+  }
+};
+for (const tool of ["pen", "eraser"])
+  $(tool).onclick = () => {
+    erasing = tool === "eraser";
+    $("pen").setAttribute("aria-pressed", !erasing);
+    $("eraser").setAttribute("aria-pressed", erasing);
+  };
 function render(inputs) {
+  current = inputs;
+  $("undo").disabled = !past.length;
+  $("redo").disabled = !future.length;
+
   $("pixels").innerHTML = inputs
     .map(
-      (x) =>
-        `<i style="opacity:${0.07 + 0.93 * x}" title="${x.toFixed(2)}"></i>`,
+      (x, i) =>
+        `<button data-i="${i}" aria-label="Pixel ${i + 1}, ${x.toFixed(2)}" style="opacity:${0.12 + 0.88 * x}" title="${x.toFixed(2)}"></button>`,
     )
     .join("");
   const scores = predict(inputs, model);
@@ -25,11 +65,16 @@ function render(inputs) {
     .join("");
 }
 function sample(i) {
+  remember();
+  paintGrid(model.samples[i]);
+}
+function paintGrid(data) {
+  ctx.globalCompositeOperation = "source-over";
   fresh = true;
   ctx.clearRect(0, 0, 320, 320);
-  const data = model.samples[i];
+
   data.forEach((v, j) => {
-    ctx.fillStyle = "rgba(240,247,243," + v + ")";
+    ctx.fillStyle = "rgba(37,35,60," + v + ")";
     ctx.fillRect((j % 8) * 40, Math.floor(j / 8) * 40, 40, 40);
   });
   render(data);
@@ -85,10 +130,12 @@ canvas.onpointerdown = (e) => {
   if (drawing) return;
   canvas.setPointerCapture(e.pointerId);
   drawing = true;
-  if (fresh) ctx.clearRect(0, 0, 320, 320);
+  remember();
+  ctx.globalCompositeOperation = erasing ? "destination-out" : "source-over";
+  if (fresh && !erasing) ctx.clearRect(0, 0, 320, 320);
   fresh = false;
-  ctx.lineWidth = 32;
-  ctx.strokeStyle = "#f4f7f3";
+  ctx.lineWidth = +$("weight").value;
+  ctx.strokeStyle = "#26243c";
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.beginPath();
   ctx.moveTo(...point(e));
@@ -102,6 +149,7 @@ canvas.onpointermove = (e) => {
 };
 canvas.onlostpointercapture = () => (drawing = false);
 $("clear").onclick = () => {
+  remember();
   fresh = true;
   ctx.clearRect(0, 0, 320, 320);
   readInk();
@@ -123,10 +171,10 @@ for (let i = -1; i < 10; i++)
     const c = document.createElement("span"),
       v = model.matrix[i]?.[j];
     c.textContent = v ?? (i === -1 && j === -1 ? "" : Math.max(i, j));
-    if (v) c.style.background = "rgba(155,204,86," + (0.24 + v / 80) + ")";
+    if (v) c.style.background = "rgba(252,176,49," + (0.24 + v / 80) + ")";
     $("matrix").append(c);
   }
-ctx.strokeStyle = "#f4f7f3";
+ctx.strokeStyle = "#26243c";
 ctx.lineWidth = 33;
 ctx.lineCap = "round";
 ctx.lineJoin = "round";
@@ -136,3 +184,61 @@ ctx.stroke(
   ),
 );
 readInk();
+$("pixels").onclick = (e) => {
+  const i = e.target.dataset.i;
+  if (i === undefined) return;
+  remember();
+  const values = current.slice();
+  values[i] = values[i] > 0.5 ? 0 : 1;
+  paintGrid(values);
+  fresh = false;
+  $("pixels").children[i].focus({ preventScroll: true });
+};
+function sheet() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 320;
+  const brush = c.getContext("2d");
+  brush.fillStyle = "white";
+  brush.fillRect(0, 0, 320, 320);
+  brush.drawImage(canvas, 0, 0);
+  return c.toDataURL();
+}
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = sheet();
+  a.download = "digit.png";
+  a.click();
+};
+function renderGallery() {
+  $("gallery").replaceChildren();
+  if (!gallery.length)
+    $("gallery").textContent =
+      "Keep up to eight sketches here to compare their predictions during this session.";
+  for (const item of gallery) {
+    const b = document.createElement("button"),
+      img = new Image();
+    img.src = item.url;
+    img.alt = "Restore sketch";
+    b.append(img, item.caption);
+    b.onclick = () => {
+      remember();
+      restore(item.data);
+    };
+    $("gallery").append(b);
+  }
+}
+$("pin").onclick = () => {
+  if (!current.some(Boolean)) return;
+  gallery.unshift({
+    url: sheet(),
+    data: snapshot(),
+    caption: $("prediction").textContent + " · " + $("score").textContent,
+  });
+  gallery.length = Math.min(8, gallery.length);
+  renderGallery();
+};
+$("empty").onclick = () => {
+  gallery.length = 0;
+  renderGallery();
+};
+renderGallery();

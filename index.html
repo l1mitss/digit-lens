@@ -16,48 +16,68 @@
       ><button id="report">Model report</button>
     </header>
     <main>
-      <h1>What did you draw?</h1>
-      <p class="muted">
-        Draw one digit from 0 to 9. Follow the pixels from your pen to a
-        prediction.
-      </p>
       <div class="grid">
-        <section class="card">
+        <section class="pad">
           <div class="between">
-            <h2>01 &nbsp; Draw</h2>
-            <button id="clear">Clear</button>
+            <h1>Sketchbook</h1>
+            <div>
+              <button id="undo">↶ Undo</button>
+              <button id="redo">↷ Redo</button>
+              <button id="clear">Clear</button>
+            </div>
           </div>
-          <canvas
-            width="320"
-            height="320"
-            aria-label="Drawing pad. Keyboard users can select a sample below."
-          ></canvas>
-          <div class="tag">Try a sample</div>
+          <p>Draw one digit, or pick a sample to see how the model reads it.</p>
+          <div class="sheet">
+            <canvas
+              width="320"
+              height="320"
+              aria-label="Sketch a digit or select a sample"
+            ></canvas>
+            <div class="tools">
+              <button id="pen" aria-pressed="true">✎ Pen</button
+              ><button id="eraser">Eraser</button
+              ><label
+                >Size
+                <input
+                  type="range"
+                  id="weight"
+                  min="8"
+                  max="64"
+                  value="32" /></label
+              ><button id="save">Save PNG ↓</button>
+            </div>
+          </div>
+          <h2>Sample digits</h2>
           <div id="samples"></div>
         </section>
-        <section class="card">
+        <aside>
           <div class="between">
-            <h2>02 &nbsp; Downsample</h2>
-            <span class="tag">8 × 8</span>
+            <h2>Model prediction</h2>
+            <button id="pin">Keep sketch ＋</button>
           </div>
-          <div id="pixels" aria-label="Input intensity grid"></div>
-          <small
-            >Each square represents one of 64 inputs. Brighter squares carry
-            more ink.</small
-          >
-        </section>
-        <section class="card">
-          <h2>03 &nbsp; Classify</h2>
-          <div class="between" aria-live="polite">
-            <span id="prediction"></span><b id="score"></b>
+          <div class="verdict">
+            <div id="pixels" aria-label="Input intensity grid"></div>
+            <div aria-live="polite">
+              <span id="prediction"></span><b id="score"></b>
+            </div>
           </div>
+          <p>
+            8 × 8 input &nbsp; · &nbsp; Tap a pixel to change its intensity.
+          </p>
           <div id="bars"></div>
           <small
-            >Model scores are estimates. Unfamiliar shapes can still score
+            >Scores are estimates. Unfamiliar shapes can still score
             highly.</small
           >
-        </section>
+        </aside>
       </div>
+      <section class="shelf">
+        <div class="between">
+          <h2>Sketch history</h2>
+          <button id="empty">Clear history</button>
+        </div>
+        <div id="gallery"></div>
+      </section>
       <dialog>
         <div class="between">
           <h2>Model report</h2>
