@@ -2,9 +2,9 @@
 
 Draw a digit, inspect its 8×8 input grid and explore the predictions of a Python-trained logistic regression model. All inference runs in the browser.
 
-[Open the interactive demo](https://l1mitss.github.io/digit-lens/) · [Amar Sultan](https://github.com/l1mitss)
+[Open the interactive demo](https://l1mitss.github.io/digit-lens/?v=af4d2bda) · [Amar Sultan](https://github.com/l1mitss)
 
-[![Digit Lens demo preview](preview.webp)](https://l1mitss.github.io/digit-lens/)
+[![Digit Lens demo preview](preview.webp)](https://l1mitss.github.io/digit-lens/?v=af4d2bda)
 
 ## Try it
 

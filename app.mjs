@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 
-import { predict } from "./predict.mjs";
-const model = await (await fetch("./model.json")).json();
+import { predict } from "./predict.mjs?v=af4d2bda";
+const model = await (await fetch("./model.json?v=af4d2bda")).json();
 const canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d", { willReadFrequently: true });
 let drawing = false,
